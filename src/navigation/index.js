@@ -1,33 +1,80 @@
-import * as React from "react";
+import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import HomeScreen from "../screens/HomeScreen";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { Ionicons } from "@expo/vector-icons";
+
 import WelcomeScreen from "../screens/WelcomeScreen";
-import MyRecipeScreen from "../screens/MyRecipeScreen";
-import CustomRecipesScreen from "../screens/CustomRecipesScreen";
-import RecipesFormScreen from "../screens/RecipesFormScreen";
+import HomeScreen from "../screens/HomeScreen";
 import FavoriteScreen from "../screens/FavoriteScreen";
+import MyRecipeScreen from "../screens/MyRecipeScreen";
 import RecipeDetailScreen from "../screens/RecipeDetailScreen";
+import RecipesFormScreen from "../screens/RecipesFormScreen";
+import CustomRecipesScreen from "../screens/CustomRecipesScreen";
 
 const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
-function AppNavigation() {
+function BottomTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: "#f4a300",
+        tabBarInactiveTintColor: "#666",
+        tabBarStyle: {
+          height: 65,
+          paddingBottom: 8,
+          paddingTop: 8,
+        },
+        tabBarIcon: ({ color, size }) => {
+          let iconName = "home";
+
+          if (route.name === "Home") iconName = "home";
+          if (route.name === "Favorites") iconName = "heart";
+          if (route.name === "My Recipes") iconName = "restaurant";
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Favorites" component={FavoriteScreen} />
+      <Tab.Screen name="My Recipes" component={MyRecipeScreen} />
+    </Tab.Navigator>
+  );
+}
+
+export default function Navigation() {
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Welcome"
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} />
-        <Stack.Screen name="MyFood" component={MyRecipeScreen} />
-        <Stack.Screen name="CustomRecipesScreen" component={CustomRecipesScreen} />
-        <Stack.Screen name="RecipesFormScreen" component={RecipesFormScreen} />
-        <Stack.Screen name="FavoriteScreen" component={FavoriteScreen} />
+      <Stack.Navigator>
+        <Stack.Screen
+          name="Welcome"
+          component={WelcomeScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="MainTabs"
+          component={BottomTabs}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="RecipeDetail"
+          component={RecipeDetailScreen}
+          options={{ title: "Recipe Details" }}
+        />
+        <Stack.Screen
+          name="RecipesForm"
+          component={RecipesFormScreen}
+          options={{ title: "Add New Recipe" }}
+        />
+        <Stack.Screen
+          name="CustomRecipes"
+          component={CustomRecipesScreen}
+          options={{ title: "My Food" }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
-
-export default AppNavigation;

@@ -1,90 +1,159 @@
-import { View,Text,TextInput,TouchableOpacity,Image,StyleSheet,} from "react-native";
 import React, { useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {widthPercentageToDP as wp,heightPercentageToDP as hp,} from "react-native-responsive-screen";
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  Alert,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { useDispatch } from "react-redux";
+import { addCustomRecipe } from "../redux/favoritesSlice";
 
-export default function RecipesFormScreen({ route, navigation }) {
-  const { recipeToEdit, recipeIndex, onrecipeEdited } = route.params || {};
-  const [title, setTitle] = useState(recipeToEdit ? recipeToEdit.title : "");
-  const [image, setImage] = useState(recipeToEdit ? recipeToEdit.image : "");
-  const [description, setDescription] = useState(
-    recipeToEdit ? recipeToEdit.description : ""
-  );
+export default function RecipesFormScreen({ navigation }) {
+  const dispatch = useDispatch();
 
-  const saverecipe = async () => {
- 
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
+  const [ingredients, setIngredients] = useState("");
+  const [steps, setSteps] = useState("");
+  const [image, setImage] = useState("");
+
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
+  const handleSaveRecipe = () => {
+    if (!name || !category || !ingredients || !steps || !image) {
+      Alert.alert("Missing Fields", "Please fill all fields and upload an image.");
+      return;
+    }
+
+    const newRecipe = {
+      name,
+      category,
+      image,
+      ingredients: ingredients.split(",").map((item) => item.trim()),
+      steps,
+      time: "30 Mins",
+      servings: "02 Servings",
+      calories: "150 Cal",
+      difficulty: "Easy",
+    };
+
+    dispatch(addCustomRecipe(newRecipe));
+    Alert.alert("Success", "Recipe added successfully.");
+    navigation.navigate("CustomRecipes");
   };
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        placeholder="Title"
-        value={title}
-        onChangeText={setTitle}
-        style={styles.input}
-      />
-      <TextInput
-        placeholder="Image URL"
-        value={image}
-        onChangeText={setImage}
-        style={styles.input}
-      />
-      {image ? (
-        <Image source={{ uri: image }} style={styles.image} />
-      ) : (
-        <Text style={styles.imagePlaceholder}>Upload Image URL</Text>
-      )}
-      <TextInput
-        placeholder="Description"
-        value={description}
-        onChangeText={setDescription}
-        multiline={true}
-        numberOfLines={4}
-        style={[styles.input, { height: hp(20), textAlignVertical: "top" }]}
-      />
-      <TouchableOpacity onPress={saverecipe} style={styles.saveButton}>
-        <Text style={styles.saveButtonText}>Save recipe</Text>
+    <ScrollView style={styles.container}>
+      <Text style={styles.heading}>Add Your Recipe</Text>
+
+      <TouchableOpacity style={styles.imageBox} onPress={pickImage}>
+        {image ? (
+          <Image source={{ uri: image }} style={styles.previewImage} />
+        ) : (
+          <Text style={styles.imageText}>Upload Recipe Image</Text>
+        )}
       </TouchableOpacity>
-    </View>
+
+      <TextInput
+        placeholder="Recipe Name"
+        style={styles.input}
+        value={name}
+        onChangeText={setName}
+      />
+
+      <TextInput
+        placeholder="Category"
+        style={styles.input}
+        value={category}
+        onChangeText={setCategory}
+      />
+
+      <TextInput
+        placeholder="Ingredients (comma separated)"
+        style={styles.input}
+        value={ingredients}
+        onChangeText={setIngredients}
+      />
+
+      <TextInput
+        placeholder="Steps"
+        multiline
+        style={[styles.input, styles.textArea]}
+        value={steps}
+        onChangeText={setSteps}
+      />
+
+      <TouchableOpacity style={styles.saveBtn} onPress={handleSaveRecipe}>
+        <Text style={styles.saveText}>Save Recipe</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: wp(4),
+    backgroundColor: "#efefef",
+    padding: 16,
   },
-  input: {
-    marginTop: hp(4),
-    borderWidth: 1,
-    borderColor: "#ddd",
-    padding: wp(.5),
-    marginVertical: hp(1),
+  heading: {
+    fontSize: 30,
+    fontWeight: "bold",
+    marginBottom: 20,
   },
-  image: {
-    width: 300,
-    height:200,
-    margin: wp(2),
-  },
-  imagePlaceholder: {
-    height: hp(20),
+  imageBox: {
+    height: 200,
+    borderRadius: 14,
+    backgroundColor: "#fff",
     justifyContent: "center",
     alignItems: "center",
-    marginVertical: hp(1),
-    borderWidth: 1,
-    borderColor: "#ddd",
-    textAlign: "center",
-    padding: wp(2),
+    marginBottom: 16,
+    overflow: "hidden",
   },
-  saveButton: {
-    backgroundColor: "#4F75FF",
-    padding: wp(.5),
+  imageText: {
+    color: "#777",
+    fontSize: 16,
+  },
+  previewImage: {
+    width: "100%",
+    height: "100%",
+  },
+  input: {
+    backgroundColor: "#fff",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 14,
+    fontSize: 16,
+  },
+  textArea: {
+    height: 120,
+    textAlignVertical: "top",
+  },
+  saveBtn: {
+    backgroundColor: "#f4a300",
+    padding: 16,
+    borderRadius: 12,
     alignItems: "center",
-    borderRadius: 5,
-    marginTop: hp(2),
+    marginBottom: 30,
   },
-  saveButtonText: {
+  saveText: {
     color: "#fff",
     fontWeight: "bold",
+    fontSize: 17,
   },
 });
